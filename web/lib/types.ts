@@ -18,6 +18,8 @@ export type Leg = {
   arr_sched_at: string; arr_actual_at: string | null; prev_flight: string | null; prev_dep_airport: string | null;
   prev_arr_sched_at: string | null; prev_arr_actual_at: string | null; prev_arr_delay_min: number | null;
   sched_turnaround_min: number | null; delay_origin_type: string; carried_delay_min: number | null; dep_status: string | null;
+  /** 도착 시각 출처(kac·adsb·estimated). adsb·estimated 면 화면에 (추정) 표시 */
+  arr_time_source?: string | null; prev_arr_source?: string | null; is_estimated?: boolean | null;
 };
 export type Airports = Record<string, { ko: string; lat: number; lon: number }>;
 export type Satellite = { bounds: { west: number; east: number; south: number; north: number }; size: [number, number]; credit: string; img: string };

@@ -29,3 +29,6 @@ export const AIR_CODE: Record<string, string> = {
   대한항공: "KE", 아시아나항공: "OZ", 제주항공: "7C", 진에어: "LJ", 트리니티항공: "TW", 에어부산: "BX", 에어서울: "RS",
   이스타항공: "ZE", 에어로케이항공: "RF", 파라타항공: "WE", 하이에어: "4H", 섬에어: "XU",
 };
+
+/** 기록이 아니라 ADS-B·추정으로 채운 도착 시각이면 " (추정)" */
+export const estTag = (src: string | null | undefined) => (src === "adsb" || src === "estimated" ? " (추정)" : "");

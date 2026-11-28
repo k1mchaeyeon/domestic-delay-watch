@@ -3,7 +3,7 @@
 // 내 비행기 탑승권 카드: 노선(FROM → TO) · 출발/도착(예정은 취소선) · 상태 · 진행 막대 · 절취선 스텁
 // 여기서는 실시간 ADS-B 칸을 빼고, 회전 테이블 기록(예정·실제 시각, 등록번호)만 쓰도록 바꿨다. 색은 이 화면 토큰을 쓴다.
 import type { Leg } from "@/lib/types";
-import { delayTone, delayWord, hm, mins } from "@/lib/words";
+import { delayTone, delayWord, estTag, hm, mins } from "@/lib/words";
 
 const TONE_BG = { ok: "bg-ok", warn: "bg-warn", bad: "bg-bad" } as const;
 
@@ -69,7 +69,7 @@ export function BoardingPass({ r, ko, compact = false, onClose }: { r: Leg; ko: 
             <Field k="FLIGHT" v={r.flight_no} />
             <Field k="DATE" v={`${+r.flight_date.slice(5, 7)}월 ${+r.flight_date.slice(8, 10)}일`} />
             <Field k="DEPART" v={hm(r.dep_actual_at) || hm(r.dep_sched_at)} strike={late(r.dep_actual_at, r.dep_sched_at)} tone={tone} />
-            <Field k="ARRIVE" v={hm(r.arr_actual_at) || hm(r.arr_sched_at)} strike={late(r.arr_actual_at, r.arr_sched_at)} />
+            <Field k={`ARRIVE${estTag(r.arr_time_source)}`} v={hm(r.arr_actual_at) || hm(r.arr_sched_at)} strike={late(r.arr_actual_at, r.arr_sched_at)} />
           </div>
         </div>
         {/* 절취선 */}
