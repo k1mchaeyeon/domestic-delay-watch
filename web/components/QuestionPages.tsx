@@ -90,7 +90,7 @@ export function BlamePage({ q, AP }: { q: Questions; AP: Airports | null }) {
   return (
     <div className="flex flex-col gap-4">
       <Hero q="비행기가 늦으면 앞 비행기 때문인가요?" value={`${pct(prop, q.late)}`} unit="%" tone="bad">
-        늦은 비행기 절반 넘게 앞 비행기 탓, 오후일수록 더 그래요
+        늦은 비행기 10대 중 {Math.round((10 * prop) / q.late)}대는 앞 비행기 때문이에요
       </Hero>
       <div className="grid gap-4 xl:grid-cols-2">
         <Card title="시간대별 앞 비행기 탓 비율" right={<XY x="예정 출발 시간대" y="15분 넘게 늦은 편 중 앞 편 지연을 넘겨받은 비율" m={`오전 ${pct(am[0], am[1])}% → 오후 3시 이후 ${pct(pm[0], pm[1])}% · 첫 편·앞 편 기록 없음 제외`} />}>
