@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Airports, History, Leg, Satellite } from "@/lib/types";
 import { clock, dayLabel, delayTone, delayWord, dur, hm, mins, shift } from "@/lib/words";
-import { Airline, Answer, Badge, Card, KpiTile, Src, Table, type Col } from "@/components/ui";
+import { Airline, Answer, Badge, Card, KpiTile, Src, Table, Verdict, type Col } from "@/components/ui";
 import { LegMap } from "@/components/LegMap";
 import { CascadeGraph } from "@/components/CascadeGraph";
 import { BoardingPass } from "@/components/BoardingPass";
@@ -32,12 +32,11 @@ export function LeaveTab({ h, AP, ROT, DAYS, day, cur, goDay, SAT }: Ctx) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Answer q="내 비행기, 오늘 늦을까요?"
-        sub={prev && r.prev_flight ? <>이 비행기는 {ko(r.prev_dep_airport)}에서 오는 {r.prev_flight}편을 마치고 와요. 그 비행기가 {(r.prev_arr_delay_min ?? 0) > 5 ? `${dur(r.prev_arr_delay_min ?? 0)} 늦게` : "제때"} 도착했어요.</> : "오늘 이 비행기의 첫 비행이에요."}>
-        {d == null ? "출발 기록이 없어요" : d <= 15 ? <span className="text-ok">제때 떠요</span>
-          : carried ? <>앞 비행기가 늦게 와서 <span className={d > 45 ? "text-bad" : "text-warn"}>{dur(d)}쯤</span> 늦게 떠요</>
-          : <><span className={d > 45 ? "text-bad" : "text-warn"}>{dur(d)}쯤</span> 늦게 떠요</>}
-      </Answer>
+      <Verdict tone={delayTone(d)} label={`${r.flight_no} · ${hm(r.dep_sched_at)} 출발 예정`}
+        value={d == null ? undefined : d <= 15 ? undefined : `${Math.round(d)}`} unit="분"
+        title={d == null ? "출발 기록이 없어요" : d <= 15 ? "제때 떠요" : "늦게 떠요"}
+        reason={d != null && d > 15 ? (carried ? `앞 비행기(${r.prev_flight})가 ${dur(r.prev_arr_delay_min ?? 0)} 늦게 도착했어요` : "앞 비행기는 제때 왔어요. 이 편에서 늦어졌어요") : prev && r.prev_flight ? `앞 비행기(${r.prev_flight})가 ${(r.prev_arr_delay_min ?? 0) > 5 ? `${dur(r.prev_arr_delay_min ?? 0)} 늦게` : "제때"} 도착했어요` : "오늘 이 비행기의 첫 비행이에요"}
+        action={d == null ? undefined : d <= 15 ? "예정대로 공항에 가세요" : d <= 45 ? "탑승 시각은 항공사 안내로 한 번 더 확인하세요" : "많이 늦어요. 공항 탭에서 다른 비행기도 보세요"} />
 
 
       <Card title="내가 탈 비행기는 지금 어디쯤?">
@@ -105,8 +104,7 @@ export function AirportTab({ h, AP, ROT, day, cur }: Ctx) {
   else if (["propagated", "external"].includes(t) && (r.carried_delay_min ?? 0) > 0) {
     ans = <>앞 비행기가 <span className="text-bad">{dur(r.prev_arr_delay_min ?? 0)}</span> 늦게 도착해서 늦어요</>;
     const o = cascadeOrigin(computeCascade(legsOf(ROT[day], r)), r.flight_no);
-    why = <>{r.prev_flight}편({ko(r.prev_dep_airport)} → {ko(r.dep_airport)})이 예정보다 늦은 {hm(r.prev_arr_actual_at)}에 들어왔어요. 이 편 출발 예정은 {hm(r.dep_sched_at)}이었어요.
-      {o && o.hops > 1 && <> 지연은 {hm(o.origin.leg.dep_sched_at)} {o.origin.leg.flight_no}편({ko(o.origin.leg.dep_airport)} → {ko(o.origin.leg.arr_airport)})이 늦게 도착한 데서 시작해 {o.hops}편째 이어졌어요.</>}</>;
+    why = <>{r.prev_flight}편 {hm(r.prev_arr_actual_at)} 도착 → 이 편 {hm(r.dep_sched_at)} 출발 예정{o && o.hops > 1 ? ` · ${o.origin.leg.flight_no}편부터 ${o.hops}편째 밀림` : ""}</>;
   } else if (t === "first_leg") ans = <>오늘 첫 비행이라 앞 비행기 탓은 아니에요</>;
   else if (t === "unknown") ans = "앞 비행기 기록이 없어서 이유를 모르겠어요";
   else { ans = <>앞 비행기는 제때 왔어요</>; why = <>그런데도 {dur(d)} 늦게 떴어요.</>; }
@@ -119,7 +117,8 @@ export function AirportTab({ h, AP, ROT, day, cur }: Ctx) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Answer q={`${r.flight_no}, 왜 늦어요?`} sub={why}>{ans}</Answer>
+      <Verdict tone={delayTone(d)} label={`${r.flight_no} · 왜 늦나`} value={d != null && d > 15 ? `${Math.round(d)}` : undefined} unit="분" title={ans} reason={why}
+        action={d != null && d > 45 ? "아래에서 같은 노선 다음 비행기를 보세요" : undefined} />
       <div className="grid gap-4 xl:grid-cols-2">
         <Card title="얼마나 기다려야 해요?">
           {p90 != null && p50 != null ? (
@@ -161,10 +160,8 @@ export function ArriveTab({ AP, cur }: Ctx) {
   const field = "num h-8 rounded-[6px] border border-line-strong bg-surface px-2.5 text-[15px] text-ink";
   return (
     <div className="flex flex-col gap-4">
-      <Answer q={`${r.flight_no}, ${ko(r.arr_airport)}에 언제 마중 나가면 돼요?`}
-        sub={<>{r.arr_actual_at ? `${hm(r.arr_actual_at)}에 착륙했어요` : `${hm(r.arr_sched_at)} 도착 예정이에요`}{diff == null ? "" : diff > 5 ? `(예정보다 ${dur(diff)} 늦게)` : diff < -5 ? `(예정보다 ${dur(-diff)} 일찍)` : "(예정대로)"}.</>}>
-        <span className="text-accent">{clock(land + 5 + EXIT)}</span>쯤 도착장에 계시면 돼요
-      </Answer>
+      <Verdict tone={diff != null && diff > 15 ? "warn" : "ok"} label={`${r.flight_no} · ${ko(r.arr_airport)} 도착`} value={clock(land + 5 + EXIT)}
+        title="쯤 도착장에서 만나요" reason={`${r.arr_actual_at ? `${hm(r.arr_actual_at)} 착륙` : `${hm(r.arr_sched_at)} 도착 예정`}${diff == null ? "" : diff > 5 ? ` · 예정보다 ${dur(diff)} 늦게` : diff < -5 ? ` · 예정보다 ${dur(-diff)} 일찍` : " · 예정대로"}`} />
       <Card title="약속에 맞출 수 있을까요?">
         <div className="flex flex-wrap items-end gap-4">
           <label className="flex flex-col gap-1 text-sm text-ink-2">약속 시각<input type="time" value={meet} onChange={(e) => setMeet(e.target.value)} className={field} /></label>

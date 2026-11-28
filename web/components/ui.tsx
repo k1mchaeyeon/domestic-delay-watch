@@ -195,3 +195,27 @@ export function AirlineLogo({ name, className = "h-12" }: { name: string; classN
     </span>
   );
 }
+
+/** 결론 카드: 화면을 열자마자 보이는 한 줄 결론 + 큰 숫자 + 이유 한 줄 + 할 일 한 줄. 색 = 상태 */
+const TONE_VAR: Record<Tone, string> = { ok: "var(--ok)", warn: "var(--warn)", bad: "var(--bad)" };
+export function Verdict({ tone, label, value, unit, title, reason, action }: {
+  tone?: Tone; label: string; value?: string; unit?: string; title: ReactNode; reason?: ReactNode; action?: ReactNode;
+}) {
+  const c = tone ? TONE_VAR[tone] : "var(--ink-3)";
+  return (
+    <section className="overflow-hidden rounded-[10px] border-2 px-6 py-5 md:px-8 md:py-6"
+      style={{ borderColor: c, background: `color-mix(in srgb, ${c} 7%, var(--surface))` }}>
+      <p className="text-[15px] font-medium" style={{ color: c }}>{label}</p>
+      <div className="mt-1 flex flex-wrap items-end gap-x-6 gap-y-2">
+        {value && (
+          <span className="num text-[64px] font-bold leading-none tracking-[-0.03em] md:text-[80px]" style={{ color: c }}>
+            {value}<small className="ml-1 text-2xl font-semibold md:text-3xl">{unit}</small>
+          </span>
+        )}
+        <span className="pb-1 text-[26px] font-bold leading-tight text-ink md:text-[32px] [text-wrap:balance]">{title}</span>
+      </div>
+      {reason && <p className="mt-3 text-lg text-ink-2">{reason}</p>}
+      {action && <p className="mt-3 inline-flex items-center gap-2 rounded-[8px] bg-surface px-4 py-2 text-lg font-semibold text-ink ring-1 ring-line">→ {action}</p>}
+    </section>
+  );
+}

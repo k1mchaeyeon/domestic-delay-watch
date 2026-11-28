@@ -4,7 +4,7 @@
 import type { History, RouteFlight, RouteHour } from "@/lib/types";
 import { CAUSE, hourName, late10, tenOf } from "@/lib/words";
 import { useEffect, useState } from "react";
-import { Airline, AirlineLogo, Answer, Card, InfoTip, KpiTile, Src, Table, type Col } from "@/components/ui";
+import { Airline, AirlineLogo, Card, InfoTip, KpiTile, Src, Table, Verdict, type Col } from "@/components/ui";
 import { BarChart, type WxIcon } from "@/components/charts";
 
 export function BookTab({ h, dep, arr }: { h: History; dep: string; arr: string }) {
@@ -39,9 +39,10 @@ export function BookTab({ h, dep, arr }: { h: History; dep: string; arr: string 
 
   return (
     <div className="flex flex-col gap-4">
-      <Answer q={`${dep} → ${arr}, 몇 시 비행기가 덜 늦어요?`}>
-        <span className="text-ok">{hourName(best.h)}</span> 비행기가 제일 덜 늦어요
-      </Answer>
+      <Verdict tone="ok" label={`${dep} → ${arr} · 몇 시 비행기가 덜 늦나`} value={`${hourName(best.h).replace("오전 ", "").replace("오후 ", "")}`}
+        unit="" title={<>{hourName(best.h)} 비행기가 제일 덜 늦어요</>}
+        reason={`${hourName(best.h)}는 10번 중 ${tenOf(best.late, best.base)}번, ${hourName(worst.h)}는 10번 중 ${tenOf(worst.late, worst.base)}번 늦어요`}
+        action={`예약은 ${hourName(best.h)} 전후 비행기로`} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiTile label="15분 넘게 늦게 뜬 비율" value={`${rRate}`} unit="%" note={`${h.period.from.slice(0, 4)}~${h.period.to.slice(0, 4)}년 기록`} />
