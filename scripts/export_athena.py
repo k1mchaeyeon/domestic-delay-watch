@@ -98,7 +98,8 @@ data["route_arr_delay"] = num(q(f"""SELECT other_airport AS dep, airport AS arr,
 ROT_COLS = ("flight_date, reg_no, airline_name, flight_no, dep_airport, arr_airport, dep_sched_at, dep_actual_at, "
             "dep_delay_gate_est_min, is_late, arr_sched_at, arr_actual_at, prev_flight, prev_dep_airport, "
             "prev_arr_sched_at, prev_arr_actual_at, prev_arr_delay_min, sched_turnaround_min, leg_no, "
-            "delay_origin_type, carried_delay_min, own_added_delay_min, is_carried_delay, dep_status")
+            "delay_origin_type, carried_delay_min, own_added_delay_min, is_carried_delay, dep_status, "
+            "arr_time_source, prev_arr_source, is_estimated, origin_rule_version")
 os.makedirs(OUT, exist_ok=True)
 for d in [f"202611{x:02d}" for x in range(18, 28)]:
     rot = q(f"SELECT {ROT_COLS} FROM assac_kac_clean.kac_rotation WHERE dt='{d}' AND is_domestic ORDER BY reg_no, dep_sched_at")
